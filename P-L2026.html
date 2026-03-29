@@ -1,0 +1,255 @@
+﻿<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>Full Concept P&L 2026</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Arial; margin: 20px; background: #f8f9fa; }
+        .container { max-width: 1400px; margin: auto; }
+        .filters { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .kpi { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .kpi h3 { margin: 0 0 12px 0; font-size: 1.1em; opacity: 0.95; }
+        .kpi p { font-size: 2.2em; font-weight: bold; margin: 0; }
+        .positive { color: #27ae60 !important; }
+        .negative { color: #e74c3c !important; }
+        .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 20px; }
+        .chart-container { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        select, button { padding: 10px 15px; margin: 5px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        button { background: #28a745; color: white; border: none; cursor: pointer; font-weight: bold; }
+        button:hover { background: #218838; }
+        #exportBtn { background: #007bff; float: left; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dashboard P&L 2026 📊</h1>
+        <p>بيانات من <strong>P-L2026.json</strong> - Analysis</p>
+        
+        <div class="filters">
+            <label>Hotel: </label>
+            <select id="hotelFilter"><option value="">الكل</option></select>
+            <label>Area: </label>
+            <select id="areaFilter"><option value="">الكل</option></select>
+            <label>Month: </label>
+            <select id="monthFilter"><option value="">الكل</option></select>
+            <button onclick="updateDashboard()">🔄 تحديث الداشبورد</button>
+            <button id="exportBtn" onclick="exportKPIs()">📥 تصدير KPIs</button>
+        </div>
+
+        <div class="kpis" id="kpisSection">
+            <!-- KPIs هتتحمل هنا -->
+        </div>
+
+        <div class="charts">
+            <div class="chart-container">
+                <h3>💰 Profit حسب Hotel</h3>
+                <div id="profitChart" style="height:400px;"></div>
+            </div>
+            <div class="chart-container">
+                <h3>📍 توزيع Income حسب Area</h3>
+                <div id="incomePie" style="height:400px;"></div>
+            </div>
+            <div class="chart-container">
+                <h3>📈 Income & Profit حسب Month</h3>
+                <div id="trendChart" style="height:400px;"></div>
+            </div>
+        </div>
+              <div class="chart-container">
+                  <h3>💸 إجمالي المصروفات حسب النوع</h3>
+                  <div id="expensesChart" style="height:400px;"></div>
+         </div>
+              <div class="chart-container">
+                  <h3>📅 الإيرادات حسب الشهر</h3>
+                  <div id="incomeByMonthChart" style="height:400px;"></div>       
+            </div>
+
+    <script>
+        let data = [
+{"Hotels":"Office","Area":"Hurghada","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"8500"," Salaries":"1000"," R. Of Salaries":"145120","Total Salaries":"146120","Tickets":"0","Transportation":"9200","Visas":"0","Buffet Expenses":"4680","Electricity":"1100","Office Supplies":"3000","Penalties":"2100","Tips":"1700","Other":"2186","Income":"0","Total Exp.":"178586","Profit":"-178586","Income %":"0","Profit %":"-1"},{"Hotels":"Solaya Hotel","Area":"Marsa Alam","Date":"1/31/2026","Month":"January"," Commission":"3570"," Entertainment":"7901.6"," Purchases":"0"," Rent":"0"," Salaries":"42992"," R. Of Salaries":"152849.5","Total Salaries":"195841.5","Tickets":"0","Transportation":"1000","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"240228.4","Total Exp.":"208313.1","Profit":"31915.3","Income %":"0.132853983958599","Profit %":"0.153208319591999"},{"Hotels":"Dar el Madina Hotel ","Area":"Marsa Alam","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"68511.6"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"90548.3333333333","Total Salaries":"90548.3333333333","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"181053.3826","Total Exp.":"159059.933333333","Profit":"21993.4492666666","Income %":"0.121474942643058","Profit %":"0.138271460359386"},{"Hotels":"Solyamr Reef Marsa","Area":"Marsa Alam","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"54560","Total Salaries":"54560","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"72837.5716","Total Exp.":"54560","Profit":"18277.5716","Income %":"0.250936037521602","Profit %":"0.334999479472141"},{"Hotels":"Grand Marsa Hotel","Area":"Marsa Alam","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"11424"," R. Of Salaries":"216136.666666667","Total Salaries":"227560.666666667","Tickets":"0","Transportation":"0","Visas":"15632","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"284570.974736","Total Exp.":"243192.666666667","Profit":"41378.3080693333","Income %":"0.145405932940703","Profit %":"0.170146199868965"},{"Hotels":"Albaron Palace Sahl-hasheesh","Area":"Sahel Hashish","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"9600"," Purchases":"0"," Rent":"0"," Salaries":"38750.4"," R. Of Salaries":"98684","Total Salaries":"137434.4","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"185517.5525","Total Exp.":"147034.4","Profit":"38483.1525","Income %":"0.20743671949855","Profit %":"0.261728904936532"},{"Hotels":"Tropitel Sahel Hashish","Area":"Sahel Hashish","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"273679.9366","Total Salaries":"273679.9366","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"273679.9366","Total Exp.":"273679.9366","Profit":"0","Income %":"0","Profit %":"0"},{"Hotels":"Aqua Marine","Area":"Hurghada","Date":"1/31/2026","Month":"January"," Commission":"3570"," Entertainment":"38475"," Purchases":"2400"," Rent":"0"," Salaries":"77330"," R. Of Salaries":"325602.026666667","Total Salaries":"402932.026666667","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"462733.1326","Total Exp.":"447377.026666667","Profit":"15356.105933333","Income %":"3.31856632937656E-02","Profit %":"3.43247529891037E-02"},{"Hotels":"TUI Blue Makadi","Area":"Makadi","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"77315","Total Salaries":"77315","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"75685.5","Total Exp.":"77315","Profit":"-1629.5","Income %":"-2.15298835311916E-02","Profit %":"-2.10761171829529E-02"},{"Hotels":"TUI Blue Makadi Gardens","Area":"Makadi","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"52290","Total Salaries":"52290","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"54130","Total Exp.":"52290","Profit":"1840","Income %":"3.39922409015333E-02","Profit %":"3.51883725377701E-02"},{"Hotels":"Kempinski Soma Bay","Area":"Soma Bay","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"25000"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"0","Total Salaries":"0","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"25000","Total Exp.":"25000","Profit":"0","Income %":"0","Profit %":"0"},{"Hotels":"Casa Mare Resort","Area":"Marsa Alam","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"6000"," Purchases":"0"," Rent":"0"," Salaries":"47515"," R. Of Salaries":"164125.333333333","Total Salaries":"211640.333333333","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"289104.75","Total Exp.":"217640.333333333","Profit":"71464.4166666667","Income %":"0.247192122117214","Profit %":"0.328360169147569"},{"Hotels":"Steigen Coraya","Area":"Marsa Alam","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"73370"," R. Of Salaries":"101245.333333333","Total Salaries":"174615.333333333","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"174952","Total Exp.":"174615.333333333","Profit":"336.666666666657","Income %":"1.92433734205186E-03","Profit %":"1.92804755596105E-03"},{"Hotels":"Gravity","Area":"Hurghada","Date":"1/31/2026","Month":"January"," Commission":"4760"," Entertainment":"0"," Purchases":"3750"," Rent":"0"," Salaries":"17188"," R. Of Salaries":"157044","Total Salaries":"174232","Tickets":"0","Transportation":"1300","Visas":"4208","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"188304.65276","Total Exp.":"188250","Profit":"54.6527599999681","Income %":"2.90235844940192E-04","Profit %":"2.9032010624153E-04"},{"Hotels":"Stella Makadi","Area":"Makadi","Date":"1/31/2026","Month":"January"," Commission":"0"," Entertainment":"8800"," Purchases":"4200"," Rent":"0"," Salaries":"20350"," R. Of Salaries":"128950.666666667","Total Salaries":"149300.666666667","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"173780.3675","Total Exp.":"162300.666666667","Profit":"11479.7008333333","Income %":"6.60586750878711E-02","Profit %":"7.07310762740757E-02"},{"Hotels":"Office","Area":"Hurghada","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"25300"," Salaries":"0"," R. Of Salaries":"112620","Total Salaries":"112620","Tickets":"0","Transportation":"9300","Visas":"4008","Buffet Expenses":"9610","Electricity":"400","Office Supplies":"620","Penalties":"0","Tips":"0","Other":"2681","Income":"0","Total Exp.":"164539","Profit":"-164539","Income %":"0","Profit %":"0"},{"Hotels":"Solaya Hotel","Area":"Marsa Alam","Date":"2/28/2026","Month":"February"," Commission":"11850"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"26378"," R. Of Salaries":"175628.833333333","Total Salaries":"202006.833333333","Tickets":"0","Transportation":"0","Visas":"3908","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"264760.25","Total Exp.":"217764.833333333","Profit":"46995.4166666667","Income %":"0.177501783846581","Profit %":"0.177501783846581"},{"Hotels":"Dar el Madina Hotel ","Area":"Marsa Alam","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"90447.6"," Purchases":"0"," Rent":"0"," Salaries":"9858"," R. Of Salaries":"100624.833333333","Total Salaries":"110482.833333333","Tickets":"0","Transportation":"0","Visas":"3908","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"205177.8365","Total Exp.":"204838.433333333","Profit":"339.403166666656","Income %":"1.65419020132155E-03","Profit %":"1.65419020132155E-03"},{"Hotels":"Solyamr Reef Marsa","Area":"Marsa Alam","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"9600"," R. Of Salaries":"50393.3333333333","Total Salaries":"59993.3333333333","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"65100.073369","Total Exp.":"59993.3333333333","Profit":"5106.74003566667","Income %":"7.84444589904018E-02","Profit %":"7.84444589904018E-02"},{"Hotels":"Grand Marsa Hotel","Area":"Marsa Alam","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"194343.333333333","Total Salaries":"194343.333333333","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"255865.357915","Total Exp.":"194343.333333333","Profit":"61522.0245816667","Income %":"0.240446870506419","Profit %":"0.240446870506419"},{"Hotels":"Albaron Palace Sahl-hasheesh","Area":"Sahel Hashish","Date":"2/28/2026","Month":"February"," Commission":"2330"," Entertainment":"9600"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"116300","Total Salaries":"116300","Tickets":"0","Transportation":"0","Visas":"8016","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"158767.4","Total Exp.":"136246","Profit":"22521.4","Income %":"0.141851538791969","Profit %":"0.141851538791969"},{"Hotels":"Tropitel Sahel Hashish","Area":"Sahel Hashish","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"256088","Total Salaries":"256088","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"256246.8174","Total Exp.":"256088","Profit":"158.817399999971","Income %":"6.19782917155446E-04","Profit %":"6.19782917155446E-04"},{"Hotels":"Aqua Marine","Area":"Hurghada","Date":"2/28/2026","Month":"February"," Commission":"6990"," Entertainment":"38475"," Purchases":"0"," Rent":"0"," Salaries":"77767.6"," R. Of Salaries":"374091.4","Total Salaries":"451859","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"519034.0865","Total Exp.":"497324","Profit":"21710.0865","Income %":"4.18278626870106E-02","Profit %":"4.18278626870106E-02"},{"Hotels":"TUI Blue Makadi","Area":"Makadi","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"77340","Total Salaries":"77340","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"75685.5","Total Exp.":"77340","Profit":"-1654.5","Income %":"-2.18601977921795E-02","Profit %":"-2.18601977921795E-02"},{"Hotels":"TUI Blue Makadi Gardens","Area":"Makadi","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"52340","Total Salaries":"52340","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"54130","Total Exp.":"52340","Profit":"1790","Income %":"3.30685387031221E-02","Profit %":"3.30685387031221E-02"},{"Hotels":"Kempinski Soma Bay","Area":"Soma Bay","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"28682"," Purchases":"0"," Rent":"0"," Salaries":"0"," R. Of Salaries":"","Total Salaries":"0","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"28682","Total Exp.":"28682","Profit":"0","Income %":"0","Profit %":"0"},{"Hotels":"Casa Mare Resort","Area":"Marsa Alam","Date":"2/28/2026","Month":"February"," Commission":"4500"," Entertainment":"7500"," Purchases":"2400"," Rent":"0"," Salaries":"20500"," R. Of Salaries":"196138","Total Salaries":"216638","Tickets":"0","Transportation":"0","Visas":"8116","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"10100","Tips":"0","Other":"","Income":"284716.85","Total Exp.":"249254","Profit":"35462.85","Income %":"0.124554798916889","Profit %":"0.124554798916889"},{"Hotels":"Steigen Coraya","Area":"Marsa Alam","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"0"," Purchases":"0"," Rent":"0"," Salaries":"17101.6"," R. Of Salaries":"100586.666666667","Total Salaries":"117688.266666667","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"117731.6","Total Exp.":"117688.266666667","Profit":"43.333333333343","Income %":"3.68068839065663E-04","Profit %":"3.68068839065663E-04"},{"Hotels":"Gravity","Area":"Hurghada","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"0"," Purchases":"3000"," Rent":"0"," Salaries":"34885"," R. Of Salaries":"156144","Total Salaries":"191029","Tickets":"0","Transportation":"1250","Visas":"300","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"195615.52724","Total Exp.":"195579","Profit":"36.5272399999958","Income %":"1.86729757680129E-04","Profit %":"1.86729757680129E-04"},{"Hotels":"Stella Makadi","Area":"Makadi","Date":"2/28/2026","Month":"February"," Commission":"0"," Entertainment":"22300"," Purchases":"2400"," Rent":"0"," Salaries":"25340.8"," R. Of Salaries":"101160.533333333","Total Salaries":"126501.333333333","Tickets":"0","Transportation":"0","Visas":"0","Buffet Expenses":"0","Electricity":"0","Office Supplies":"0","Penalties":"0","Tips":"0","Other":"","Income":"160584.7555","Total Exp.":"151201.333333333","Profit":"9383.42216666666","Income %":"5.84328327894528E-02","Profit %":"5.84328327894528E-02"},{"Hotels":"Total","Area":"","Date":"","Month":""," Commission":""," Entertainment":""," Purchases":""," Rent":""," Salaries":""," R. Of Salaries":"","Total Salaries":"","Tickets":"","Transportation":"","Visas":"","Buffet Expenses":"","Electricity":"","Office Supplies":"","Penalties":"","Tips":"","Other":"","Income":"","Total Exp.":"","Profit":"","Income %":"","Profit %":""}
+]; // هتحمل من JSON
+
+
+// فلتر Total row من البداية
+data = data.filter(row => row.Hotels !== 'Total' && row.Hotels !== '');
+
+// تنسيق الأرقام
+const formatter = new Intl.NumberFormat('en-US');
+const percentFormatter = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
+
+// ✅ ملء الفلاتر فوراً
+function populateFilters() {
+    const hotels = [...new Set(data.map(d => d.Hotels))].filter(Boolean);
+    const areas = [...new Set(data.map(d => d.Area))].filter(Boolean);
+    const months = [...new Set(data.map(d => d.Month))].filter(Boolean);
+
+    const hotelFilter = document.getElementById('hotelFilter');
+    hotelFilter.innerHTML = '<option value="">الكل</option>';
+    hotels.forEach(h => hotelFilter.add(new Option(h, h)));
+
+    const areaFilter = document.getElementById('areaFilter');
+    areaFilter.innerHTML = '<option value="">الكل</option>';
+    areas.forEach(a => areaFilter.add(new Option(a, a)));
+
+    const monthFilter = document.getElementById('monthFilter');
+    monthFilter.innerHTML = '<option value="">الكل</option>';
+    months.forEach(m => monthFilter.add(new Option(m, m)));
+}
+
+// ✅ فلترة البيانات
+function getFilteredData() {
+    const hotel = document.getElementById('hotelFilter').value;
+    const area = document.getElementById('areaFilter').value;
+    const month = document.getElementById('monthFilter').value;
+
+    return data.filter(d => 
+        (!hotel || d.Hotels === hotel) &&
+        (!area || d.Area === area) &&
+        (!month || d.Month === month)
+    );
+}
+
+// ✅ تحديث الداشبورد
+function updateDashboard() {
+    const filtered = getFilteredData();
+    
+    const totalIncome = filtered.reduce((sum, d) => sum + parseFloat(d.Income || 0), 0);
+    const totalExp = filtered.reduce((sum, d) => sum + parseFloat(d['Total Exp.'] || 0), 0);
+    const totalProfit = filtered.reduce((sum, d) => sum + parseFloat(d.Profit || 0), 0);
+    const avgProfitPct = filtered.length ? filtered.reduce((sum, d) => sum + parseFloat(d['Profit %'] || 0), 0) / filtered.length : 0;
+    
+    const profitClass = totalProfit >= 0 ? 'positive' : 'negative';
+
+    // KPIs
+    document.getElementById('kpisSection').innerHTML = `
+        <div class="kpi"><h3>عدد الفنادق</h3><p>${filtered.length}</p></div>
+        <div class="kpi"><h3>إجمالي الإيرادات</h3><p>${formatter.format(totalIncome)}</p></div>
+        <div class="kpi"><h3>إجمالي المصروفات</h3><p>${formatter.format(totalExp)}</p></div>
+        <div class="kpi ${profitClass}"><h3>صافي الربح</h3><p>${formatter.format(totalProfit)}</p></div>
+        <div class="kpi"><h3>متوسط Profit %</h3><p>${percentFormatter.format(avgProfitPct)}</p></div>
+    `;
+
+    // Charts (بسيطة)
+    const profitByHotel = {};
+    filtered.forEach(d => {
+        const h = d.Hotels;
+        profitByHotel[h] = (profitByHotel[h] || 0) + parseFloat(d.Profit || 0);
+    });
+
+    Plotly.newPlot('profitChart', [{
+        x: Object.keys(profitByHotel),
+        y: Object.values(profitByHotel),
+        type: 'bar',
+        marker: { color: Object.values(profitByHotel).map(v => v >= 0 ? '#27ae60' : '#e74c3c') }
+    }], { title: `الربح (${filtered.length} فندق)` });
+
+    Plotly.newPlot('incomePie', [{
+        labels: Object.keys(filtered.reduce((acc, d) => {
+            acc[d.Area] = (acc[d.Area] || 0) + parseFloat(d.Income || 0);
+            return acc;
+        }, {})),
+        values: Object.values(filtered.reduce((acc, d) => {
+            acc[d.Area] = (acc[d.Area] || 0) + parseFloat(d.Income || 0);
+            return acc;
+        }, {})),
+        type: 'pie'
+    }], { title: 'الإيرادات حسب المنطقة' });
+
+// ✅ Column Chart: Income & Profit حسب الشهر (Stacked Columns)
+const monthsData = {};
+const allMonths = [...new Set(filtered.map(d => d.Month))]; // كل الأشهر المتوفرة تلقائياً
+
+allMonths.forEach(m => {
+    const monthFiltered = filtered.filter(d => d.Month === m);
+    monthsData[m] = {
+        income: monthFiltered.reduce((sum, d) => sum + parseFloat(d.Income || 0), 0),
+        profit: monthFiltered.reduce((sum, d) => sum + parseFloat(d.Profit || 0), 0)
+    };
+});
+
+Plotly.newPlot('trendChart', [{
+    x: Object.keys(monthsData),
+    y: Object.values(monthsData).map(d => d.income),
+    name: 'الإيرادات',
+    type: 'bar',
+    marker: { color: '#4ecdc4' },
+    text: Object.values(monthsData).map(d => formatter.format(d.income)),
+    textposition: 'auto'
+}, {
+    x: Object.keys(monthsData),
+    y: Object.values(monthsData).map(d => d.profit),
+    name: 'الربح',
+    type: 'bar',
+    marker: { color: '#27ae60' },
+    text: Object.values(monthsData).map(d => formatter.format(d.profit)),
+    textposition: 'auto'
+}], {
+    title: `الإيرادات والربح الشهري (${allMonths.length} شهر)`,
+    barmode: 'group',  // group columns جنب بعض
+    xaxis: { tickangle: -45 },
+    yaxis: { title: 'المبلغ' },
+    legend: { x: 0, y: 1 },
+    font: { family: 'Segoe UI' }
+});
+
+// الشارت الجديد 1: **كل المصروفات** مجمعة حسب النوع
+const expenseTypes = {
+    'Rent': filtered.reduce((sum, d) => sum + parseFloat(d.Rent || 0), 0),
+    'Salaries': filtered.reduce((sum, d) => sum + parseFloat(d['Total Salaries'] || d.Salaries || 0), 0),
+    'Entertainment': filtered.reduce((sum, d) => sum + parseFloat(d.Entertainment || 0), 0),
+    'Commission': filtered.reduce((sum, d) => sum + parseFloat(d[' Commission'] || 0), 0),
+    'Transportation': filtered.reduce((sum, d) => sum + parseFloat(d.Transportation || 0), 0),
+    'Buffet': filtered.reduce((sum, d) => sum + parseFloat(d['Buffet Expenses'] || 0), 0),
+    'Electricity': filtered.reduce((sum, d) => sum + parseFloat(d.Electricity || 0), 0),
+    'Office SuppliesOffice Supplies': filtered.reduce((sum, d) => sum + parseFloat(d['Office Supplies'] || 0), 0),
+    'Penalties': filtered.reduce((sum, d) => sum + parseFloat(d.Penalties || 0), 0),
+    'Other': filtered.reduce((sum, d) => sum + parseFloat(d.Other || 0), 0),
+    'Tickets': filtered.reduce((sum, d) => sum + parseFloat(d.Tickets || 0), 0),
+    'Visas': filtered.reduce((sum, d) => sum + parseFloat(d.Visas || 0), 0)
+};
+
+Plotly.newPlot('expensesChart', [{
+    x: Object.keys(expenseTypes),
+    y: Object.values(expenseTypes),
+    type: 'bar',
+    marker: { color: '#ff6b6b' },
+    text: Object.values(expenseTypes).map(v => formatter.format(v)),
+    textposition: 'auto'
+}], { 
+    title: `كل المصروفات (${formatter.format(Object.values(expenseTypes).reduce((a,b)=>a+b,0))})`,
+    xaxis: { tickangle: -45 }
+});
+// شارت 2: إيرادات حسب الشهر
+const incomeByMonth = {};
+filtered.forEach(d => {
+    const m = d.Month;
+    incomeByMonth[m] = (incomeByMonth[m] || 0) + parseFloat(d.Income || 0);
+});
+
+Plotly.newPlot('incomeByMonthChart', [{
+    x: Object.keys(incomeByMonth),
+    y: Object.values(incomeByMonth),
+    type: 'bar',
+    marker: { color: '#4ecdc4' }
+}], {
+    title: 'الإيرادات الشهرية',
+    xaxis: { tickangle: -45 }
+});
+
+}
+
+
+// ✅ تشغيل الفلاتر on change
+document.getElementById('hotelFilter').addEventListener('change', updateDashboard);
+document.getElementById('areaFilter').addEventListener('change', updateDashboard);
+document.getElementById('monthFilter').addEventListener('change', updateDashboard);
+
+// ✅ ابدأ فوراً
+window.onload = () => {
+    populateFilters();
+    updateDashboard();
+};
+</script>
+</body>
+</html>
